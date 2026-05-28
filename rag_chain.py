@@ -1,9 +1,8 @@
 """
-rag_chain.py — RAG Pipeline for DSA Mentor AI
------------------------------------------------
-Provides two main functions:
-  - get_rag_chain()        : returns the LCEL chain (kept for backward compat)
-  - get_rag_response(query, topic_filter) : returns answer + source docs
+rag_chain.py — RAG Pipeline for Ad Astra School AI Assistant
+--------------------------------------------------------------
+Provides:
+  - get_rag_response(query, category_filter) : returns answer + source docs
 """
 
 import os
@@ -12,11 +11,10 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
 
 # Load environment variables from .env file
-load_dotenv()
+load_dotenv(override=True)
 
 # Configuration — use absolute paths
 DB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "db")
@@ -27,10 +25,10 @@ def format_docs(docs):
     return "\n\n".join(doc.page_content for doc in docs)
 
 
-def _build_components():
+def _build_components(api_key: str = None):
     """
     Internal: initialise embeddings, vectorstore, retriever, and LLM once.
-    Returns (retriever, llm).
+    Returns (vectorstore, retriever, llm).
     """
     # 1. Embeddings (same model used in ingest.py)
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
@@ -46,12 +44,13 @@ def _build_components():
     retriever = vectorstore.as_retriever(search_kwargs={"k": 5})
 
     # 4. Gemini LLM
-    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise ValueError("GEMINI_API_KEY not found. Please add it to the .env file.")
 
     llm = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model="gemini-pro",
         google_api_key=api_key,
         temperature=0.3,
     )
@@ -59,37 +58,7 @@ def _build_components():
     return vectorstore, retriever, llm
 
 
-def get_rag_chain():
-    """
-    Legacy helper — returns a simple LCEL chain (str in → str out).
-    """
-    _, retriever, llm = _build_components()
-
-    prompt = ChatPromptTemplate.from_template(
-        """You are **DSA Mentor AI**, an expert tutor for Data Structures and Algorithms.
-
-Use the following retrieved context to answer the question.
-If the answer is not found in the context, use your own knowledge to provide a helpful, accurate answer about DSA.
-Always include code examples in Python when relevant, and mention time/space complexity.
-
-Context:
-{context}
-
-Question: {question}
-
-Answer (use markdown formatting, code blocks, and bullet points):"""
-    )
-
-    rag_chain = (
-        {"context": retriever | format_docs, "question": RunnablePassthrough()}
-        | prompt
-        | llm
-        | StrOutputParser()
-    )
-    return rag_chain
-
-
-def get_rag_response(query: str, topic_filter: str = "All Topics"):
+def get_rag_response(query: str, category_filter: str = "All Categories", api_key: str = None):
     """
     High-level API used by the Streamlit UI.
 
@@ -97,8 +66,11 @@ def get_rag_response(query: str, topic_filter: str = "All Topics"):
     ----------
     query : str
         The user's question.
-    topic_filter : str
-        Optional topic filter (e.g. "Arrays", "Trees"). "All Topics" = no filter.
+    category_filter : str
+        Optional category filter (e.g. "Student Records", "Fee Structure").
+        "All Categories" = no filter.
+    api_key : str
+        Optional Gemini API key from UI
 
     Returns
     -------
@@ -106,38 +78,41 @@ def get_rag_response(query: str, topic_filter: str = "All Topics"):
         answer  — the LLM-generated response (markdown string)
         sources — list of {"content": str, "source": str} for retrieved chunks
     """
-    vectorstore, _, llm = _build_components()
+    vectorstore, _, llm = _build_components(api_key)
 
-    # ----- Build search query with optional topic hint -------------------
+    # ----- Build search query with optional category hint -------------------
     search_query = query
-    if topic_filter and topic_filter != "All Topics":
-        search_query = f"{topic_filter}: {query}"
+    if category_filter and category_filter != "All Categories":
+        search_query = f"{category_filter}: {query}"
 
     # Retrieve relevant docs
     docs = vectorstore.similarity_search(search_query, k=5)
-
     context = format_docs(docs)
 
     # ----- Prompt --------------------------------------------------------
     prompt = ChatPromptTemplate.from_template(
-        """You are **DSA Mentor AI** 🧠, an expert tutor for Data Structures and Algorithms.
+        """You are **Ad Astra School AI Assistant** 🏫, a helpful and knowledgeable school information system.
 
-You must answer the student's question using the retrieved context below AND your own expert knowledge.
+You have access to the school's database containing student records, fee structures, exam schedules, school rules, timetables, and other school information.
+
+Use the following retrieved context to answer the question accurately.
+If the answer is found in the context, provide precise information.
+If the answer is not in the context, politely say you don't have that specific information and suggest the user contact the school administration.
+
 Follow these rules:
-1. Always provide **clear explanations** with real-world analogies when possible.
-2. Include **Python code examples** with proper syntax highlighting when relevant.
-3. Always state the **Time Complexity** and **Space Complexity** of any algorithm or solution you discuss.
-   Format them as: `Time: O(...)` | `Space: O(...)`.
-4. Use **markdown** formatting: headers, bullet points, numbered lists, bold text, and code blocks.
-5. If the topic is about a specific data structure, briefly describe it before diving into the solution.
-6. Be encouraging and supportive — you are a mentor!
+1. Provide **accurate, precise** answers based on the school data.
+2. Use **markdown** formatting: tables, bullet points, numbered lists, bold text.
+3. When showing student data, format it neatly in tables when appropriate.
+4. Be professional, friendly, and helpful — you represent Ad Astra School.
+5. For numerical queries (averages, totals, comparisons), show calculations clearly.
+6. Respect student privacy — provide information as an authorized school system would.
 
-Context from knowledge base:
+Context from school database:
 {context}
 
-Student's question: {question}
+User's question: {question}
 
-Your detailed answer:"""
+Your helpful answer:"""
     )
 
     chain = prompt | llm | StrOutputParser()
@@ -148,7 +123,8 @@ Your detailed answer:"""
     for doc in docs:
         sources.append(
             {
-                "content": doc.page_content[:300] + ("…" if len(doc.page_content) > 300 else ""),
+                "content": doc.page_content[:300]
+                + ("…" if len(doc.page_content) > 300 else ""),
                 "source": doc.metadata.get("source", "Unknown"),
             }
         )

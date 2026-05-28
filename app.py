@@ -1,24 +1,23 @@
 """
-app.py — DSA Mentor AI ✦ Premium Streamlit UI
-================================================
-A beautiful, dark-themed RAG chatbot for Data Structures & Algorithms.
+app.py — Ad Astra School AI ✦ Premium Streamlit UI
+=====================================================
+A beautiful, dark-themed RAG chatbot for school information.
 """
 
 import streamlit as st
 import os
-import random
 from dotenv import load_dotenv
 
 # Load environment variables
-load_dotenv()
+load_dotenv(override=True)
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║  1. PAGE CONFIG                                                 ║
 # ╚══════════════════════════════════════════════════════════════════╝
 st.set_page_config(
-    page_title="DSA Mentor AI",
-    page_icon="🧠",
+    page_title="Ad Astra School AI",
+    page_icon="🏫",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -36,21 +35,23 @@ def apply_custom_css():
 
     /* ── Root Variables ───────────────────────────────────── */
     :root {
-        --bg-primary:    #0a0e17;
-        --bg-secondary:  #111827;
-        --bg-card:       #1a1f2e;
-        --bg-glass:      rgba(17, 24, 39, 0.7);
-        --border-color:  rgba(59, 130, 246, 0.15);
-        --accent-blue:   #3B82F6;
-        --accent-cyan:   #06B6D4;
-        --accent-green:  #22C55E;
-        --accent-purple: #8B5CF6;
-        --accent-orange: #F59E0B;
-        --accent-pink:   #EC4899;
+        --bg-primary:    #0a0f1a;
+        --bg-secondary:  #0f1729;
+        --bg-card:       #162032;
+        --bg-glass:      rgba(15, 23, 41, 0.75);
+        --border-color:  rgba(99, 102, 241, 0.15);
+        --accent-indigo: #6366F1;
+        --accent-violet: #8B5CF6;
+        --accent-amber:  #F59E0B;
+        --accent-emerald:#10B981;
+        --accent-rose:   #F43F5E;
+        --accent-sky:    #0EA5E9;
+        --accent-teal:   #14B8A6;
         --text-primary:  #E2E8F0;
         --text-secondary:#94A3B8;
         --text-muted:    #64748B;
-        --glow-blue:     0 0 20px rgba(59, 130, 246, 0.3);
+        --glow-indigo:   0 0 20px rgba(99, 102, 241, 0.3);
+        --glow-violet:   0 0 20px rgba(139, 92, 246, 0.3);
     }
 
     /* ── Global Reset ─────────────────────────────────────── */
@@ -62,7 +63,7 @@ def apply_custom_css():
 
     /* ── Sidebar ──────────────────────────────────────────── */
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0d1321 0%, #111827 100%) !important;
+        background: linear-gradient(180deg, #0c1024 0%, #0f1729 50%, #131b30 100%) !important;
         border-right: 1px solid var(--border-color) !important;
     }
     section[data-testid="stSidebar"] .stMarkdown p,
@@ -106,7 +107,7 @@ def apply_custom_css():
         line-height: 1.7 !important;
     }
     .stChatMessage strong {
-        color: var(--accent-cyan) !important;
+        color: var(--accent-amber) !important;
     }
 
     /* ── Code Blocks ──────────────────────────────────────── */
@@ -116,7 +117,7 @@ def apply_custom_css():
     }
     .stChatMessage pre {
         background: #0d1117 !important;
-        border: 1px solid rgba(59, 130, 246, 0.2) !important;
+        border: 1px solid rgba(99, 102, 241, 0.2) !important;
         border-radius: 12px !important;
         padding: 1rem !important;
     }
@@ -133,15 +134,15 @@ def apply_custom_css():
     .stChatInput textarea {
         color: var(--text-primary) !important;
         font-family: 'Inter', sans-serif !important;
-        caret-color: var(--accent-blue) !important;
+        caret-color: var(--accent-indigo) !important;
     }
 
     /* ── Custom Buttons (Quick Prompts) ───────────────────── */
     div.stButton > button {
-        background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(6,182,212,0.1)) !important;
-        border: 1px solid rgba(59, 130, 246, 0.3) !important;
+        background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.1)) !important;
+        border: 1px solid rgba(99, 102, 241, 0.3) !important;
         border-radius: 10px !important;
-        color: var(--accent-cyan) !important;
+        color: var(--accent-violet) !important;
         font-family: 'Inter', sans-serif !important;
         font-size: 0.82rem !important;
         font-weight: 500 !important;
@@ -150,9 +151,9 @@ def apply_custom_css():
         cursor: pointer !important;
     }
     div.stButton > button:hover {
-        background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(6,182,212,0.25)) !important;
-        border-color: var(--accent-blue) !important;
-        box-shadow: var(--glow-blue) !important;
+        background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(139,92,246,0.25)) !important;
+        border-color: var(--accent-indigo) !important;
+        box-shadow: var(--glow-indigo) !important;
         transform: translateY(-1px) !important;
     }
 
@@ -192,10 +193,42 @@ def apply_custom_css():
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg-primary); }
     ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-indigo); }
 
-    /* ── Badges / Chips ───────────────────────────────────── */
-    .complexity-badge {
+    /* ── Stat Cards ───────────────────────────────────────── */
+    .stat-card {
+        background: linear-gradient(135deg, var(--bg-card), var(--bg-glass));
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+        border-color: var(--accent-indigo);
+        box-shadow: var(--glow-indigo);
+        transform: translateY(-2px);
+    }
+    .stat-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .stat-label {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 4px;
+    }
+
+    /* ── Info Badge ───────────────────────────────────────── */
+    .info-badge {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -206,30 +239,25 @@ def apply_custom_css():
         font-weight: 600;
         margin: 2px 4px;
     }
-    .badge-time {
-        background: rgba(59, 130, 246, 0.15);
-        color: #60A5FA;
-        border: 1px solid rgba(59, 130, 246, 0.3);
+    .badge-students {
+        background: rgba(99, 102, 241, 0.15);
+        color: #818CF8;
+        border: 1px solid rgba(99, 102, 241, 0.3);
     }
-    .badge-space {
-        background: rgba(34, 197, 94, 0.15);
-        color: #4ADE80;
-        border: 1px solid rgba(34, 197, 94, 0.3);
+    .badge-attendance {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34D399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
     }
-    .badge-difficulty-easy {
-        background: rgba(34, 197, 94, 0.15);
-        color: #4ADE80;
-        border: 1px solid rgba(34, 197, 94, 0.3);
-    }
-    .badge-difficulty-medium {
+    .badge-marks {
         background: rgba(245, 158, 11, 0.15);
         color: #FBBF24;
         border: 1px solid rgba(245, 158, 11, 0.3);
     }
-    .badge-difficulty-hard {
-        background: rgba(239, 68, 68, 0.15);
-        color: #F87171;
-        border: 1px solid rgba(239, 68, 68, 0.3);
+    .badge-class {
+        background: rgba(14, 165, 233, 0.15);
+        color: #38BDF8;
+        border: 1px solid rgba(14, 165, 233, 0.3);
     }
 
     /* ── Logo / App Title ─────────────────────────────────── */
@@ -241,17 +269,17 @@ def apply_custom_css():
         font-size: 3rem;
         display: block;
         margin-bottom: 0.3rem;
-        animation: pulse 2s ease-in-out infinite;
+        animation: float 3s ease-in-out infinite;
     }
-    @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50%      { transform: scale(1.08); }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-6px); }
     }
     .app-logo .logo-title {
         font-family: 'Inter', sans-serif;
         font-weight: 700;
         font-size: 1.4rem;
-        background: linear-gradient(135deg, #3B82F6, #06B6D4, #22C55E);
+        background: linear-gradient(135deg, #6366F1, #8B5CF6, #A78BFA);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -264,40 +292,41 @@ def apply_custom_css():
         text-transform: uppercase;
     }
 
-    /* ── Problem of the Day Card ──────────────────────────── */
-    .potd-card {
-        background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(59,130,246,0.10));
-        border: 1px solid rgba(139, 92, 246, 0.25);
+    /* ── Quick Info Card ──────────────────────────────────── */
+    .info-card {
+        background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.06));
+        border: 1px solid rgba(99, 102, 241, 0.2);
         border-radius: 14px;
         padding: 1rem 1.1rem;
         margin-top: 0.5rem;
     }
-    .potd-card .potd-label {
+    .info-card .info-label {
         font-family: 'Inter', sans-serif;
         font-size: 0.7rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 1.5px;
-        color: var(--accent-purple);
+        color: var(--accent-indigo);
         margin-bottom: 0.5rem;
     }
-    .potd-card .potd-title {
+    .info-card .info-title {
         font-family: 'Inter', sans-serif;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         font-weight: 600;
         color: var(--text-primary);
         margin-bottom: 0.3rem;
     }
-    .potd-card .potd-category {
+    .info-card .info-detail {
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.72rem;
         color: var(--text-muted);
+        line-height: 1.6;
     }
 
     /* ── Welcome Hero ─────────────────────────────────────── */
     .welcome-hero {
         text-align: center;
-        padding: 4rem 2rem 2rem 2rem;
+        padding: 3rem 2rem 2rem 2rem;
         animation: fadeSlideIn 0.6s ease-out;
     }
     .welcome-hero .hero-icon {
@@ -309,7 +338,7 @@ def apply_custom_css():
         font-family: 'Inter', sans-serif;
         font-size: 2rem;
         font-weight: 700;
-        background: linear-gradient(135deg, #3B82F6, #06B6D4);
+        background: linear-gradient(135deg, #6366F1, #8B5CF6, #A78BFA);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -319,9 +348,46 @@ def apply_custom_css():
         font-family: 'Inter', sans-serif;
         font-size: 1rem;
         color: var(--text-muted);
-        max-width: 500px;
+        max-width: 550px;
         margin: 0 auto;
         line-height: 1.6;
+    }
+
+    /* ── Feature Cards Grid ──────────────────────────────── */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 2rem auto;
+        max-width: 700px;
+    }
+    .feature-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1.2rem 1rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    .feature-card:hover {
+        border-color: var(--accent-indigo);
+        transform: translateY(-3px);
+        box-shadow: var(--glow-indigo);
+    }
+    .feature-card .fc-icon {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+    .feature-card .fc-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.3rem;
+    }
+    .feature-card .fc-desc {
+        font-size: 0.72rem;
+        color: var(--text-muted);
     }
 
     /* ── Source chip ───────────────────────────────────────── */
@@ -332,17 +398,17 @@ def apply_custom_css():
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.7rem;
         font-weight: 500;
-        background: rgba(6, 182, 212, 0.1);
-        color: #22D3EE;
-        border: 1px solid rgba(6, 182, 212, 0.25);
+        background: rgba(99, 102, 241, 0.1);
+        color: #818CF8;
+        border: 1px solid rgba(99, 102, 241, 0.25);
         margin-right: 6px;
     }
 
-    /* ── Hide Streamlit branding (keep header visible for sidebar toggle) */
+    /* ── Hide Streamlit branding ──────────────────────────── */
     #MainMenu { visibility: hidden; }
     footer { visibility: hidden; }
 
-    /* ── Remove white borders / backgrounds from header & bottom bar ── */
+    /* ── Remove white borders / backgrounds ────────────────── */
     header[data-testid="stHeader"],
     div[data-testid="stBottom"],
     .stBottom,
@@ -361,7 +427,6 @@ def apply_custom_css():
         background-image: none !important;
         display: none !important;
     }
-    /* Remove any remaining light backgrounds on main containers */
     .stMainBlockContainer, .block-container,
     [data-testid="stAppViewBlockContainer"] {
         background: transparent !important;
@@ -382,7 +447,7 @@ def apply_custom_css():
 
     /* ── Spinner ──────────────────────────────────────────── */
     .stSpinner > div {
-        border-top-color: var(--accent-blue) !important;
+        border-top-color: var(--accent-indigo) !important;
     }
     </style>
     """, unsafe_allow_html=True)
@@ -397,125 +462,75 @@ def init_session_state():
         st.session_state.messages = []
     if "rag_ready" not in st.session_state:
         st.session_state.rag_ready = False
-    if "potd" not in st.session_state:
-        st.session_state.potd = _random_problem()
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  4. PROBLEM-OF-THE-DAY DATA                                    ║
+# ║  4. SCHOOL DATA CONSTANTS                                      ║
 # ╚══════════════════════════════════════════════════════════════════╝
-PROBLEMS_POOL = [
-    {"title": "Two Sum", "category": "Arrays • Hash Map", "difficulty": "Easy"},
-    {"title": "Reverse Linked List", "category": "Linked Lists", "difficulty": "Easy"},
-    {"title": "Valid Parentheses", "category": "Stacks", "difficulty": "Easy"},
-    {"title": "Binary Search", "category": "Searching", "difficulty": "Easy"},
-    {"title": "Maximum Subarray", "category": "Arrays • DP", "difficulty": "Medium"},
-    {"title": "Merge Intervals", "category": "Arrays • Sorting", "difficulty": "Medium"},
-    {"title": "LRU Cache", "category": "Hash Map • Linked Lists", "difficulty": "Medium"},
-    {"title": "Number of Islands", "category": "Graphs • BFS/DFS", "difficulty": "Medium"},
-    {"title": "Course Schedule", "category": "Graphs • Topological Sort", "difficulty": "Medium"},
-    {"title": "Coin Change", "category": "Dynamic Programming", "difficulty": "Medium"},
-    {"title": "Longest Increasing Subsequence", "category": "Dynamic Programming", "difficulty": "Medium"},
-    {"title": "Kth Largest Element", "category": "Heaps", "difficulty": "Medium"},
-    {"title": "Word Ladder", "category": "Graphs • BFS", "difficulty": "Hard"},
-    {"title": "Serialize and Deserialize BST", "category": "Trees", "difficulty": "Hard"},
-    {"title": "Trapping Rain Water", "category": "Arrays • Two Pointers", "difficulty": "Hard"},
-    {"title": "N-Queens", "category": "Backtracking", "difficulty": "Hard"},
-    {"title": "Sliding Window Maximum", "category": "Queues • Deque", "difficulty": "Hard"},
-    {"title": "Merge K Sorted Lists", "category": "Heaps • Linked Lists", "difficulty": "Hard"},
+EXAM_SCHEDULE = [
+    {"exam": "Unit Test 1", "date": "July 15"},
+    {"exam": "Mid-Term Exams", "date": "Sep 10–15"},
+    {"exam": "Unit Test 2", "date": "December 5"},
+    {"exam": "Final Exams", "date": "Mar 1–10"},
 ]
-
-
-def _random_problem():
-    """Pick a random DSA problem for the sidebar widget."""
-    return random.choice(PROBLEMS_POOL)
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║  5. RAG PIPELINE CALL                                          ║
 # ╚══════════════════════════════════════════════════════════════════╝
-def call_rag_pipeline(query: str, topic_filter: str):
+def call_rag_pipeline(query: str, category_filter: str, api_key: str = None):
     """
     Call the RAG backend and return the response dict.
-    Falls back to a simple chain if get_rag_response is unavailable.
     """
     from rag_chain import get_rag_response
-    return get_rag_response(query, topic_filter)
+    return get_rag_response(query, category_filter, api_key)
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  6. HELPER: Extract complexity from answer text                 ║
-# ╚══════════════════════════════════════════════════════════════════╝
-def extract_complexity_badges(answer: str) -> str:
-    """
-    Scan the answer for Time/Space complexity mentions and
-    return styled HTML badge chips.
-    """
-    import re
-
-    badges = ""
-    # Look for patterns like "Time: O(...)" or "Time Complexity: O(...)"
-    time_match = re.search(r"[Tt]ime(?:\s*[Cc]omplexity)?[:\s]*O\([^)]+\)", answer)
-    space_match = re.search(r"[Ss]pace(?:\s*[Cc]omplexity)?[:\s]*O\([^)]+\)", answer)
-
-    if time_match:
-        tc = re.search(r"O\([^)]+\)", time_match.group()).group()
-        badges += f'<span class="complexity-badge badge-time">⏱ Time: {tc}</span>'
-    if space_match:
-        sc = re.search(r"O\([^)]+\)", space_match.group()).group()
-        badges += f'<span class="complexity-badge badge-space">💾 Space: {sc}</span>'
-
-    return badges
-
-
-# ╔══════════════════════════════════════════════════════════════════╗
-# ║  7. SIDEBAR RENDERING                                          ║
+# ║  6. SIDEBAR RENDERING                                          ║
 # ╚══════════════════════════════════════════════════════════════════╝
 def render_sidebar():
-    """Render the full sidebar: logo, filters, upload, and POTD widget."""
+    """Render the full sidebar: logo, filters, upload, and school info."""
     with st.sidebar:
 
         # ── App Logo ─────────────────────────────────────────
         st.markdown("""
         <div class="app-logo">
-            <span class="logo-icon">🧠</span>
-            <div class="logo-title">DSA Mentor AI</div>
-            <div class="logo-sub">Your Algorithm Companion</div>
+            <span class="logo-icon">🏫</span>
+            <div class="logo-title">Ad Astra School AI</div>
+            <div class="logo-sub">Smart School Assistant</div>
         </div>
         """, unsafe_allow_html=True)
 
         st.markdown("---")
 
-        # ── Topic Filter ─────────────────────────────────────
-        st.markdown("##### 🏷️ Topic Filter")
-        topic = st.selectbox(
-            "Focus area",
+        # ── Category Filter ─────────────────────────────────
+        st.markdown("##### 🏷️ Query Category")
+        category = st.selectbox(
+            "Category",
             [
-                "All Topics",
-                "Arrays",
-                "Linked Lists",
-                "Stacks",
-                "Queues",
-                "Trees",
-                "Graphs",
-                "Hash Tables",
-                "Heaps",
-                "Sorting",
-                "Searching",
-                "Dynamic Programming",
-                "Greedy Algorithms",
-                "Backtracking",
+                "All Categories",
+                "Student Records",
+                "Marks & Grades",
+                "Attendance",
+                "Fee Structure",
+                "Exam Schedule",
+                "Timetable",
+                "School Rules",
             ],
             label_visibility="collapsed",
         )
 
-        # ── Difficulty Selector ──────────────────────────────
-        st.markdown("##### 🎯 Difficulty")
-        difficulty = st.radio(
-            "Difficulty",
-            ["All", "Easy", "Medium", "Hard"],
-            horizontal=True,
-            label_visibility="collapsed",
+        st.markdown("---")
+
+        # ── API Key Input ───────────────────────────────────
+        st.markdown("##### 🔑 API Key (Optional)")
+        user_api_key = st.text_input(
+            "Gemini API Key",
+            type="password",
+            placeholder="Paste your API key here...",
+            help="If not provided, the app will try to use the key from your .env file.",
+            label_visibility="collapsed"
         )
 
         st.markdown("---")
@@ -527,16 +542,15 @@ def render_sidebar():
 
         st.markdown("---")
 
-        # ── Upload PDF / Notes ───────────────────────────────
-        st.markdown("##### 📄 Upload Notes")
+        # ── Upload Documents ─────────────────────────────────
+        st.markdown("##### 📄 Upload Documents")
         uploaded_file = st.file_uploader(
-            "Upload PDF or TXT for RAG ingestion",
+            "Upload PDF or TXT for ingestion",
             type=["pdf", "txt", "json"],
             label_visibility="collapsed",
         )
         if uploaded_file:
             st.success(f"📎 **{uploaded_file.name}** uploaded!")
-            # Save to data folder for future ingestion
             save_path = os.path.join(
                 os.path.dirname(os.path.abspath(__file__)), "data", uploaded_file.name
             )
@@ -546,74 +560,80 @@ def render_sidebar():
 
         st.markdown("---")
 
-        # ── Problem of the Day ───────────────────────────────
-        potd = st.session_state.potd
-        diff_class = f"badge-difficulty-{potd['difficulty'].lower()}"
-        st.markdown(f"""
-        <div class="potd-card">
-            <div class="potd-label">⚡ Problem of the Day</div>
-            <div class="potd-title">{potd['title']}</div>
-            <div class="potd-category">{potd['category']}</div>
-            <div style="margin-top:8px;">
-                <span class="complexity-badge {diff_class}">{potd['difficulty']}</span>
+        # ── Exam Schedule Card ───────────────────────────────
+        st.markdown("""
+        <div class="info-card">
+            <div class="info-label">📅 Upcoming Exams</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        for exam in EXAM_SCHEDULE:
+            st.markdown(f"""
+            <div style="display:flex; justify-content:space-between; padding:4px 12px; font-size:0.8rem;">
+                <span style="color: var(--text-secondary); font-family: 'Inter', sans-serif;">{exam['exam']}</span>
+                <span style="color: var(--accent-amber); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;">{exam['date']}</span>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("---")
+
+        # ── School Quick Facts ───────────────────────────────
+        st.markdown("""
+        <div class="info-card">
+            <div class="info-label">🏫 Quick Facts</div>
+            <div class="info-detail">
+                📍 Annual Fee: ₹60,000<br>
+                📝 Exam Fee: ₹2,000/term<br>
+                🚌 Transport: ₹15,000/yr<br>
+                ⚠️ Min Attendance: 75%
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-        # Ask about POTD button
-        if st.button(f"💡 Solve: {potd['title']}", use_container_width=True):
-            st.session_state.messages.append(
-                {"role": "user", "content": f"Explain and solve the '{potd['title']}' problem with Python code, time and space complexity."}
-            )
-            st.rerun()
-
-        st.markdown("---")
+        st.markdown("")
         st.caption("Built with ❤️ using LangChain + Gemini + ChromaDB")
 
-    return topic, difficulty
+    return category, user_api_key
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  8. QUICK PROMPT SUGGESTIONS                                   ║
+# ║  7. QUICK PROMPT SUGGESTIONS                                   ║
 # ╚══════════════════════════════════════════════════════════════════╝
 def render_quick_prompts():
     """Render quick prompt suggestion buttons above the chat input."""
     suggestions = [
-        "Explain Binary Search",
-        "Solve a DP problem",
-        "Time complexity of QuickSort",
-        "Visualize BFS",
-        "What is a Trie?",
-        "Compare DFS vs BFS",
+        "📊 Show all students",
+        "📈 Highest marks",
+        "📅 Exam schedule",
+        "💰 Fee structure",
+        "📋 School rules",
+        "🕐 Class 10 timetable",
     ]
 
     cols = st.columns(len(suggestions))
     for i, suggestion in enumerate(suggestions):
         with cols[i]:
             if st.button(suggestion, key=f"quick_{i}", use_container_width=True):
+                # Remove emoji prefix for the query
+                clean_query = suggestion.split(" ", 1)[1] if " " in suggestion else suggestion
                 st.session_state.messages.append(
-                    {"role": "user", "content": suggestion}
+                    {"role": "user", "content": clean_query}
                 )
                 st.rerun()
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  9. CHAT INTERFACE RENDERING                                   ║
+# ║  8. CHAT INTERFACE RENDERING                                   ║
 # ╚══════════════════════════════════════════════════════════════════╝
 def render_chat_history():
-    """Display all past chat messages with avatars, sources, and badges."""
+    """Display all past chat messages with avatars and sources."""
     for i, msg in enumerate(st.session_state.messages):
-        avatar = "🧑‍💻" if msg["role"] == "user" else "🧠"
+        avatar = "👤" if msg["role"] == "user" else "🏫"
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
 
-            # Show complexity badges for assistant messages
+            # Show source documents in an expander
             if msg["role"] == "assistant":
-                badges_html = extract_complexity_badges(msg["content"])
-                if badges_html:
-                    st.markdown(badges_html, unsafe_allow_html=True)
-
-                # Show source documents in an expander
                 if "sources" in msg and msg["sources"]:
                     with st.expander(f"📚 Source Documents ({len(msg['sources'])} retrieved)", expanded=False):
                         for j, src in enumerate(msg["sources"]):
@@ -630,18 +650,54 @@ def render_welcome():
     """Show the welcome hero when chat is empty."""
     st.markdown("""
     <div class="welcome-hero">
-        <span class="hero-icon">🧠</span>
-        <div class="hero-title">Welcome to DSA Mentor AI</div>
+        <span class="hero-icon">🏫</span>
+        <div class="hero-title">Welcome to Ad Astra School AI</div>
         <div class="hero-sub">
-            Your intelligent companion for mastering Data Structures & Algorithms.
-            Ask me anything — from basic concepts to hard interview problems!
+            Your intelligent school assistant — ask about student records,
+            marks, attendance, fees, exam schedules, timetables, and more!
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Feature cards
+    st.markdown("""
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="fc-icon">👨‍🎓</div>
+            <div class="fc-title">Student Records</div>
+            <div class="fc-desc">Search & view student info</div>
+        </div>
+        <div class="feature-card">
+            <div class="fc-icon">📊</div>
+            <div class="fc-title">Marks & Grades</div>
+            <div class="fc-desc">Analyze academic performance</div>
+        </div>
+        <div class="feature-card">
+            <div class="fc-icon">📅</div>
+            <div class="fc-title">Exam Schedule</div>
+            <div class="fc-desc">View upcoming exams & dates</div>
+        </div>
+        <div class="feature-card">
+            <div class="fc-icon">✅</div>
+            <div class="fc-title">Attendance</div>
+            <div class="fc-desc">Check attendance records</div>
+        </div>
+        <div class="feature-card">
+            <div class="fc-icon">💰</div>
+            <div class="fc-title">Fee Details</div>
+            <div class="fc-desc">Fee structure & payments</div>
+        </div>
+        <div class="feature-card">
+            <div class="fc-icon">📋</div>
+            <div class="fc-title">School Rules</div>
+            <div class="fc-desc">Policies & guidelines</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  10. MAIN APPLICATION                                          ║
+# ║  9. MAIN APPLICATION                                           ║
 # ╚══════════════════════════════════════════════════════════════════╝
 def main():
     """Entry point — wire everything together."""
@@ -653,35 +709,30 @@ def main():
     init_session_state()
 
     # Render sidebar and get filter selections
-    topic_filter, difficulty = render_sidebar()
+    category_filter, user_api_key = render_sidebar()
 
     # ── Main Chat Area ───────────────────────────────────────
     if not st.session_state.messages:
         render_welcome()
 
-    # Quick prompt suggestions (shown only when chat is empty or always)
+    # Quick prompt suggestions
     render_quick_prompts()
 
     # Display chat history
     render_chat_history()
 
     # ── Chat Input ───────────────────────────────────────────
-    if prompt := st.chat_input("Ask me anything about DSA..."):
-        # Append difficulty hint if selected
-        full_query = prompt
-        if difficulty != "All":
-            full_query = f"[{difficulty} difficulty] {prompt}"
-
+    if prompt := st.chat_input("Ask about students, marks, attendance, fees, schedules..."):
         # Show user message immediately
         st.session_state.messages.append({"role": "user", "content": prompt})
-        with st.chat_message("user", avatar="🧑‍💻"):
+        with st.chat_message("user", avatar="👤"):
             st.markdown(prompt)
 
         # Generate assistant response
-        with st.chat_message("assistant", avatar="🧠"):
-            with st.spinner("🔍 Searching knowledge base & thinking..."):
+        with st.chat_message("assistant", avatar="🏫"):
+            with st.spinner("🔍 Searching school database..."):
                 try:
-                    result = call_rag_pipeline(full_query, topic_filter)
+                    result = call_rag_pipeline(prompt, category_filter, user_api_key)
                     answer = result["answer"]
                     sources = result.get("sources", [])
                 except Exception as e:
@@ -694,11 +745,6 @@ def main():
 
             # Render the answer
             st.markdown(answer)
-
-            # Complexity badges
-            badges_html = extract_complexity_badges(answer)
-            if badges_html:
-                st.markdown(badges_html, unsafe_allow_html=True)
 
             # Source documents expander
             if sources:
